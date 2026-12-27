@@ -317,6 +317,31 @@ git commit -m "Pesan perubahan"
 git push
 ```
 
+### 🌐 Alternatif: upload langsung lewat website GitHub (tanpa perintah git)
+
+Kalau Anda tidak ingin mengetik perintah `git`, gunakan unggahan web:
+
+1. **Extract** file zip dulu di komputer, lalu buka folder hasil ekstrak.
+2. Buat repo baru di github.com — **jangan** centang "Add a README file" / `.gitignore` agar tidak bentrok.
+3. Klik **Add file → Upload files**, lalu **drag seluruh isi folder** (bukan zip-nya) ke halaman.
+4. File yang diabaikan otomatis dilewati dengan tulisan **"file is hidden"** — itu normal (lihat tabel di bawah), biarkan saja, lalu klik **Commit changes**.
+5. Ulangi langkah upload untuk setiap perubahan file.
+
+**Upload foto produk lewat web:**
+
+1. Di halaman repo, buka folder `storage/app/public/products/` (buka lewat `storage` → `app` → `public` → `products`).
+2. Klik **Add file → Upload files**, drag foto (jpg/png/webp), **Commit changes**.
+3. Folder ini sudah dibebaskan dari `.gitignore` (lihat `storage/app/public/.gitignore`), jadi tidak akan muncul "hidden".
+
+**Kalau sebuah file tetap muncul "hidden" di web:**
+
+1. Buka file `.gitignore` yang relevan di website (ikon pensil ✏️).
+2. Hapus atau beri tanda `#` pada baris yang mengunci file/folder tersebut, lalu **Commit**.
+3. Upload ulang file-nya.
+4. Khusus `.env` dan `*.sqlite` sebaiknya **tetap** jangan diunggah.
+
+> Catatan web: GitHub web tidak membuat symlink `public/storage` dan tidak mengunggah `vendor/` — keduanya beres di WSL dengan `composer install` dan `php artisan storage:link`. Ukuran satu file lewat web maksimal ±25 MB.
+
 > Jangan pernah commit file `.env` asli (berisi `APP_KEY` & rahasia database). File yang dibagikan cukup `.env.example`.
 
 ---
