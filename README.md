@@ -321,6 +321,57 @@ git push
 
 ---
 
+## 🖼 Menyertakan folder `storage` / foto produk ke GitHub (mengatasi "file is hidden")
+
+Secara bawaan Laravel menaruh `.gitignore` di dalam `storage/` supaya **cache, log, dan file sementara tidak ikut ke GitHub**. Akibatnya saat drag-and-drop file ke web GitHub muncul pesan **"file is hidden"** — itu normal, bukan rusak.
+
+### Aturan di repo ini
+
+| Lokasi | Di-commit? | Keterangan |
+|---|---|---|
+| `storage/app/public/products/` | ✅ Ya | **Foto produk hasil upload** — sudah diizinkan lewat `storage/app/public/.gitignore` |
+| `public/storage` | ❌ Tidak | Itu *symlink*, bukan file; dibuat ulang dengan `php artisan storage:link` |
+| `storage/logs/` | ❌ Tidak | Log aplikasi, jangan di-push |
+| `storage/framework/` | ❌ Tidak | Cache view/session/route hasil kompilasi |
+| `database/*.sqlite` | ❌ Tidak | Data lokal; bangun ulang dengan `php artisan migrate --seed` |
+| `.env` | ❌ Tidak | Konfigurasi rahasia; gunakan `.env.example` |
+| `vendor/`, `node_modules/` | ❌ Tidak | Dependensi, dipulihkan via `composer install` / `npm install` |
+
+### Cara commit foto produk
+
+```bash
+# 1. Pastikan foto ada di storage/app/public/products/
+#    (otomatis saat upload lewat menu Produk di aplikasi)
+
+# 2. Stage foto (folder products sudah dikecualikan dari ignore)
+git add storage/app/public/products
+
+# 3. Commit & push
+git commit -m "Tambah foto produk"
+git push
+```
+
+Kalau ada file yang tetap ditolak / masih ter-ignore karena aturan lama, paksa satu file:
+
+```bash
+git add -f storage/app/public/products/nama-foto.jpg
+```
+
+> Catatan: antarmuka web GitHub (drag & drop) **tidak bisa** menampilkan file yang cocok dengan `.gitignore`. Selalu pakai perintah `git add` di terminal WSL seperti di atas.
+
+### Setelah repo di-clone di komputer baru
+
+```bash
+composer install
+cp .env.example .env && php artisan key:generate
+php artisan storage:link      # WAJIB: membuat tautan public/storage ke folder foto
+php artisan migrate --seed
+```
+
+Setelah itu gambar tampil di `http://<IP>:8000/storage/products/namafile.jpg`.
+
+---
+
 ## 🧯 Troubleshooting
 
 | Gejala | Solusi |
@@ -333,6 +384,8 @@ git push
 | Error 419 saat login | Bersihkan cookie browser / pastikan session DB termigrasi (`php artisan migrate`) |
 | Stok ditolak saat transaksi | Stok produk kurang dari qty; naikkan stok di menu Produk |
 | `composer install` gagal versi PHP | Pastikan PHP 8.3: `php8.3 -v` |
+| Foto produk muncul **"file is hidden"** di GitHub | Web GitHub tidak bisa upload file yang match `.gitignore`; pakai `git add storage/app/public/products` lalu `git push`, atau `git add -f <file>` |
+| Gambar produk tidak tampil setelah clone | Jalankan `php artisan storage:link` di komputer baru |
 
 ---
 
